@@ -10,7 +10,7 @@
  * 4. Copie a URL do app da Web (termina em /exec) para a variável SHEETS_URL do Vercel.
  */
 const SEGREDO = 'TROQUE-ESTA-SENHA';
-const NCATS = 13;
+const NCATS = 14;
 
 function doPost(e) {
   let out;
