@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEGEP de Ouro — Votação</title>
+<title>🏆 Troféu SEGEP 2026 – Os Melhores do Ano</title>
 <meta name="claude:search" content="Cédula de votação para uma premiação bem-humorada entre colegas de trabalho, com 14 categorias. Cada pessoa escolhe um único colega por categoria, revisa e envia seus votos; o organizador vê a apuração. Visual de noite de gala, vinho e dourado, com troféu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system
 header.band{background:radial-gradient(120% 90% at 50% 0%,#7a1830 0%,var(--bg) 70%);text-align:center;padding-bottom:20px}
 h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(34px,6vw,52px);color:var(--gold2)}
+.sub{margin:6px 0 0;color:var(--gold);font:400 clamp(20px,3vw,26px)/1.1 "DM Serif Display",Georgia,serif}
 .lede{color:var(--mute);margin:10px auto 0;max-width:560px}
 .trophy{width:96px;height:120px;display:block;margin:0 auto 12px}
 .prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:22px auto 0;max-width:620px}
@@ -74,7 +75,8 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outlin
     <rect x="18" y="98" width="60" height="14" rx="3" fill="#7a5414"/>
     <path d="M48 22l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.7-7 3.7 1.5-7.5-5.5-5 7.5-1z" fill="#3d0a17" opacity=".55"/>
   </svg>
-  <h1>SEGEP de Ouro</h1>
+  <h1>Troféu SEGEP 2026</h1>
+  <p class="sub">Os melhores do ano</p>
   <p class="lede">Escolha uma única pessoa em cada categoria. Você pode voltar e trocar antes de enviar.</p>
   <div class="prog" id="prog" aria-label="Categorias"></div>
 </header>
@@ -123,7 +125,7 @@ const CATS=[
  ["Prêmio Tô Nem Aí","O mundo pegando fogo e a pessoa seguindo tranquilamente."],
  ["Prêmio Cara Fechada, Coração Mole","Parece bravo, mas no fundo é um amor."]
 ];
-const PEOPLE=["Víviam Minervino", "Nayane Alves", "Anita dos Santos", "Robson Bartolomeu", "Antonio Augusto", "Lucas Tavares", "Eduardo Rodrigues", "Alinne", "Marta Lívia", "Suzi Gomes", "Paloma", "Rosileide da Silva", "Hélio", "Heitor", "Maria Eduarda (Duda)", "Matheus Rannieri", "Thomaz de Alcântara", "Larissa Thaynna", "Hiago", "Silvia Maria", "Emille Lira", "Esther", "Priscila", "Jéssika Pereira", "Lucas Antonino", "Diego Clebson", "Alessandra Nefertiti (Neffer)", "Wil", "Ana Paula (Paulinha)", "Sandra de Souza", "Gizelma Gonçalves", "Marcelo Henrique", "Luiz Carlos (Bayma)", "Yalaney Filgueira (Yala)", "João Rodrigues", "Diego Vital", "Sandra Lúcia", "Iago (Rarotec)"].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const PEOPLE=["Víviam Minervino", "Nayane Alves", "Anita dos Santos", "Robson Bartolomeu", "Antonio Augusto", "Lucas Tavares", "Eduardo Rodrigues", "Alinne", "Marta Lívia", "Suzi Gomes", "Paloma", "Rosileide da Silva", "Hélio", "Heitor", "Maria Eduarda (Duda)", "Matheus Rannieri", "Thomaz de Alcântara", "Larissa Thaynna", "Hiago", "Silvia Maria", "Emille Lira", "Esther", "Priscila", "Jéssika Pereira", "Lucas Antonino", "Diego Clebson", "Alessandra Nefertiti (Neffer)", "Wil", "Ana Paula (Paulinha)", "Sandra Mota", "Gizelma Gonçalves", "Marcelo Henrique", "Luiz Carlos (Bayma)", "Yalaney Filgueira (Yala)", "João Rodrigues", "Diego Vital", "Sandra Lúcia", "Iago (Rarotec)"].sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const KEY="segep-ouro-rascunho";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -175,7 +177,7 @@ $("ballot").addEventListener("input",e=>{if(e.target.id==="q"){filter=e.target.v
 $("backEdit").addEventListener("click",()=>go(0));
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
 
-function summary(){return "SEGEP de Ouro — meus votos\n"+CATS.map((c,i)=>`${i+1}. ${c[0]}: ${picks["c"+(i+1)]||"—"}`).join("\n")}
+function summary(){return "🏆 TROFÉU SEGEP 2026 – OS MELHORES DO ANO\nMeus votos\n"+CATS.map((c,i)=>`${i+1}. ${c[0]}: ${picks["c"+(i+1)]||"—"}`).join("\n")}
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary());$("copy").textContent="Copiado!"}catch(e){$("copy").textContent="Não foi possível copiar"}});
 
 $("send").addEventListener("click",async()=>{
