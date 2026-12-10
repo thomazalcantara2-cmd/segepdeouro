@@ -131,7 +131,9 @@ const KEY="segep-ouro-rascunho";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
 let cur=0,filter="",db=null,uid=null,sent=false;
-const WEB=!(window.claude&&window.claude.use);
+// Fora do claude.ai (ex.: Vercel) os votos vão para /api; extensões do navegador podem criar window.claude, então o endereço decide primeiro.
+const HOST=location.hostname||"";
+const WEB=(HOST&&!/claude/i.test(HOST))?true:!(window.claude&&window.claude.use);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let token=ls("segep-ouro-token");if(!token){token=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());ls("segep-ouro-token",token)}
 const $=id=>document.getElementById(id);
