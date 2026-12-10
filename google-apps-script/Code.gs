@@ -3,20 +3,21 @@
  *
  * Como instalar (uma vez só):
  * 1. Na planilha "Troféu SEGEP 2026 – Votos", abra Extensões > Apps Script.
- * 2. Apague o que estiver lá, cole este arquivo inteiro e troque SEGREDO abaixo
- *    por uma senha longa só sua (a mesma vai na variável SHEETS_SECRET do Vercel).
+ * 2. Apague o que estiver lá e cole este arquivo inteiro.
+ *    Opcional: coloque uma senha em SEGREDO (a mesma vai na variável SHEETS_SECRET do Vercel).
+ *    Deixando SEGREDO vazio, a senha não é exigida.
  * 3. Clique em Implantar > Nova implantação > tipo "App da Web".
  *    Executar como: Eu. Quem pode acessar: Qualquer pessoa. Clique em Implantar e autorize.
  * 4. Copie a URL do app da Web (termina em /exec) para a variável SHEETS_URL do Vercel.
  */
-const SEGREDO = 'TROQUE-ESTA-SENHA';
+const SEGREDO = '';
 const NCATS = 14;
 
 function doPost(e) {
   let out;
   try {
     const req = JSON.parse(e.postData.contents || '{}');
-    if (SEGREDO === 'TROQUE-ESTA-SENHA' || req.secret !== SEGREDO) throw new Error('Acesso negado');
+    if (SEGREDO && req.secret !== SEGREDO) throw new Error('Acesso negado');
     const sh = SpreadsheetApp.getActive().getSheetByName('Votos');
     if (req.action === 'all') out = { votes: allVotes(sh) };
     else if (req.action === 'get') out = getVote(sh, req.voter, req.token);

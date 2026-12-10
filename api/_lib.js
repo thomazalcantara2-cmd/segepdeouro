@@ -4,11 +4,11 @@ const PEOPLE = ["Víviam Minervino", "Nayane Alves", "Anita dos Santos", "Robson
 const NCATS = 14;
 
 const SHEETS_URL = process.env.SHEETS_URL;
-const SHEETS_SECRET = process.env.SHEETS_SECRET;
+const SHEETS_SECRET = process.env.SHEETS_SECRET || ""; // opcional
 
 // Chama o Apps Script da planilha. action: "vote" | "get" | "all".
 async function sheets(action, data = {}) {
-  if (!SHEETS_URL || !SHEETS_SECRET) throw new Error("Planilha de votos não configurada no Vercel");
+  if (!SHEETS_URL) throw new Error("Planilha de votos não configurada no Vercel");
   const r = await fetch(SHEETS_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -18,6 +18,8 @@ async function sheets(action, data = {}) {
   const text = await r.text();
   let j;
   try { j = JSON.parse(text); } catch { throw new Error("Resposta inválida da planilha"); }
+  if (j.error === "Acesso negado")
+    throw new Error("Acesso negado: a senha SHEETS_SECRET do Vercel não bate com o SEGREDO do script (ou o script não foi reimplantado)");
   if (j.error && j.error !== "taken") throw new Error(j.error);
   return j;
 }
