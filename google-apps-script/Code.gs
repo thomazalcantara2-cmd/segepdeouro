@@ -11,7 +11,7 @@
  * 4. Copie a URL do app da Web (termina em /exec) para a variável SHEETS_URL do Vercel.
  */
 const SEGREDO = '';
-const NCATS = 14;
+const NCATS = 15;
 
 function doPost(e) {
   let out;

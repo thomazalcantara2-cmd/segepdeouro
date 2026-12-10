@@ -1,7 +1,7 @@
 // Funções compartilhadas pela API de votação (arquivos com "_" não viram rotas no Vercel).
 // Os votos ficam na planilha Google "Troféu SEGEP 2026 – Votos", via o Apps Script em google-apps-script/Code.gs.
 const PEOPLE = ["Víviam Minervino", "Nayane Alves", "Anita dos Santos", "Robson Bartolomeu", "Antonio Augusto", "Lucas Tavares", "Eduardo Rodrigues", "Alinne", "Marta Lívia", "Suzi Gomes", "Paloma", "Rosileide da Silva", "Maria Eduarda (Duda)", "Matheus Rannieri", "Thomaz de Alcântara", "Larissa Thaynna", "Hiago", "Silvia Maria", "Emille Lira", "Esther", "Priscila", "Jéssika Pereira", "Lucas Antonino", "Diego Clebson", "Alessandra Nefertiti (Neffer)", "Wil", "Ana Paula (Paulinha)", "Sandra Mota", "Gizelma Gonçalves", "Marcelo Henrique", "Luiz Carlos (Bayma)", "Yalaney Filgueira (Yala)", "João Rodrigues", "Diego Vital", "Sandra Lúcia"];
-const NCATS = 14;
+const NCATS = 15;
 
 const SHEETS_URL = process.env.SHEETS_URL;
 const SHEETS_SECRET = process.env.SHEETS_SECRET || ""; // opcional
