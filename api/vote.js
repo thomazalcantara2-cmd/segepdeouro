@@ -1,4 +1,4 @@
-const { PEOPLE, sheets, cleanPicks } = require("./_lib");
+const { PEOPLE, sheets, cleanPicks, fix } = require("./_lib");
 
 // POST /api/vote  {voter, token, picks}  -> grava (ou atualiza) o voto de uma pessoa na planilha
 // GET  /api/vote?voter=&token=           -> devolve os votos já enviados por este aparelho
@@ -6,7 +6,8 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") {
-      const { voter, token } = req.query || {};
+      const { token } = req.query || {};
+      const voter = fix((req.query || {}).voter);
       if (!PEOPLE.includes(voter)) return res.status(400).json({ error: "Nome inválido" });
       const j = await sheets("get", { voter, token: String(token || "") });
       if (!j.picks) return res.status(404).json({ error: "Nada encontrado" });
@@ -15,7 +16,8 @@ module.exports = async (req, res) => {
     if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido" });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-    const { voter, token } = body;
+    const { token } = body;
+    const voter = fix(body.voter);
     if (!PEOPLE.includes(voter)) return res.status(400).json({ error: "Escolha seu nome na lista" });
     if (typeof token !== "string" || token.length < 8 || token.length > 100)
       return res.status(400).json({ error: "Aparelho não identificado" });
