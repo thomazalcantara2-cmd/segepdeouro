@@ -59,6 +59,7 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outlin
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .small{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
+.lnk{background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.nm[aria-pressed=true]{transform:scale(1.03)}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:9em minmax(0,1fr) 2em}}
 </style>
@@ -83,15 +84,21 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outlin
 
 <main class="band" style="padding-top:20px">
   <div class="wrap">
+    <section class="ballot" id="ident" hidden>
+      <span class="num">Antes de começar</span>
+      <h2>Quem é você?</h2>
+      <p class="desc">Seu voto é secreto. Pedimos seu nome apenas para evitar votos repetidos: cada pessoa vota uma vez, e o resultado mostra só a contagem.</p>
+      <label for="voter" class="pick" style="display:block;margin:0 0 6px">Seu nome</label>
+      <select class="search" id="voter"><option value="">Escolha seu nome…</option></select>
+      <p class="pick" id="identMsg" hidden></p>
+      <div class="nav"><span></span><button class="btn pri" id="start">Começar a votar</button></div>
+    </section>
+    <p class="pick" id="asWho" hidden style="margin:0 0 12px;text-align:center"></p>
     <section class="ballot" id="ballot" aria-live="polite"></section>
     <section class="ballot" id="review" hidden>
       <span class="num">Revisão</span>
       <h2>Seus votos</h2>
       <ul class="review" id="revList"></ul>
-      <div id="who" hidden style="margin-top:18px">
-        <label for="voter" class="pick" style="display:block;margin:0 0 6px">Quem está votando? <span class="small">(serve para garantir um voto por pessoa)</span></label>
-        <select class="search" id="voter"><option value="">Escolha seu nome…</option></select>
-      </div>
       <div class="nav">
         <button class="btn" id="backEdit">Voltar e editar</button>
         <button class="btn pri" id="send">Enviar votos</button>
@@ -136,6 +143,7 @@ let cur=0,filter="",db=null,uid=null,sent=false;
 const HOST=location.hostname||"";
 const WEB=(HOST&&!/claude/i.test(HOST))?true:!(window.claude&&window.claude.use);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let voter=WEB?(ls("segep-ouro-eu")||""):"";if(!PEOPLE.includes(voter))voter="";
 let token=ls("segep-ouro-token");if(!token){token=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());ls("segep-ouro-token",token)}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}};
@@ -146,6 +154,10 @@ function prog(){
   `<button class="dot${cur===CATS.length?" cur":""}" data-i="${CATS.length}" aria-label="Revisar e enviar">✓</button>`;
 }
 function render(){
+  const gate=WEB&&!voter;
+  $("ident").hidden=!gate;$("prog").hidden=gate;$("asWho").hidden=gate||!WEB;
+  if(gate){$("ballot").hidden=true;$("review").hidden=true;return}
+  if(WEB)$("asWho").innerHTML=`Votando como <b>${esc(voter)}</b>${sent?"":' · <button class="lnk" id="swap">trocar</button>'}`;
   prog();
   const rev=cur===CATS.length;
   $("ballot").hidden=rev;$("review").hidden=!rev;
@@ -197,14 +209,13 @@ $("send").addEventListener("click",async()=>{
 });
 
 async function sendWeb(){
-  const voter=$("voter").value;
-  if(!voter){status("Escolha seu nome antes de enviar.");$("voter").focus();return}
+  if(!voter){render();return}
   $("send").disabled=true;status("Enviando…");
   try{
     const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({voter,token,picks})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||("erro "+r.status));
-    ls("segep-ouro-eu",voter);sent=true;$("voter").disabled=true;
+    sent=true;render();
     status("Votos registrados! Obrigado. Se mudar de ideia, edite e envie de novo deste mesmo aparelho.",true);
   }catch(e){status("Seu voto não foi salvo: "+e.message);$("copy").hidden=false}
   $("send").disabled=false;$("send").textContent=sent?"Atualizar votos":"Enviar votos";
@@ -222,11 +233,13 @@ function showResults(docs){
 render();
 
 if(WEB){
-  $("who").hidden=false;
   $("voter").insertAdjacentHTML("beforeend",PEOPLE.map(n=>`<option>${esc(n)}</option>`).join(""));
-  const me=ls("segep-ouro-eu");
-  if(me&&PEOPLE.includes(me)){$("voter").value=me;$("voter").disabled=true;
-    fetch("/api/vote?voter="+encodeURIComponent(me)+"&token="+encodeURIComponent(token)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.picks){picks={...j.picks};save();sent=true;render()}}).catch(()=>{})}
+  const restore=()=>fetch("/api/vote?voter="+encodeURIComponent(voter)+"&token="+encodeURIComponent(token)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.picks){picks={...j.picks};save();sent=true;render()}}).catch(()=>{});
+  if(voter)restore();
+  $("start").addEventListener("click",()=>{const v=$("voter").value;
+    if(!v){const m=$("identMsg");m.hidden=false;m.textContent="Escolha seu nome na lista para continuar.";$("voter").focus();return}
+    voter=v;ls("segep-ouro-eu",v);cur=0;render();restore();window.scrollTo({top:0,behavior:"smooth"})});
+  $("asWho").addEventListener("click",e=>{if(e.target.id==="swap"){voter="";try{localStorage.removeItem("segep-ouro-eu")}catch(_){}render()}});
   const adm=()=>{if(location.hash==="#apuracao"){$("results").hidden=false;$("adm").hidden=false;$("resMeta").textContent="Digite a senha da apuração."}};
   adm();addEventListener("hashchange",adm);
   $("adm").addEventListener("submit",async e=>{e.preventDefault();
