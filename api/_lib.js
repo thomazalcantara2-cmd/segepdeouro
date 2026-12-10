@@ -1,20 +1,25 @@
 // Funções compartilhadas pela API de votação (arquivos com "_" não viram rotas no Vercel).
+// Os votos ficam na planilha Google "Troféu SEGEP 2026 – Votos", via o Apps Script em google-apps-script/Code.gs.
 const PEOPLE = ["Víviam Minervino", "Nayane Alves", "Anita dos Santos", "Robson Bartolomeu", "Antonio Augusto", "Lucas Tavares", "Eduardo Rodrigues", "Alinne", "Marta Lívia", "Suzi Gomes", "Paloma", "Rosileide da Silva", "Maria Eduarda (Duda)", "Matheus Rannieri", "Thomaz de Alcântara", "Larissa Thaynna", "Hiago", "Silvia Maria", "Emille Lira", "Esther", "Priscila", "Jéssika Pereira", "Lucas Antonino", "Diego Clebson", "Alessandra Nefertiti (Neffer)", "Wil", "Ana Paula (Paulinha)", "Sandra Mota", "Gizelma Gonçalves", "Marcelo Henrique", "Luiz Carlos (Bayma)", "Yalaney Filgueira (Yala)", "João Rodrigues", "Diego Vital", "Sandra Lúcia"];
 const NCATS = 13;
 
-const URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const SHEETS_URL = process.env.SHEETS_URL;
+const SHEETS_SECRET = process.env.SHEETS_SECRET;
 
-async function redis(...cmd) {
-  if (!URL || !TOKEN) throw new Error("Banco de votos não configurado no Vercel");
-  const r = await fetch(URL, {
+// Chama o Apps Script da planilha. action: "vote" | "get" | "all".
+async function sheets(action, data = {}) {
+  if (!SHEETS_URL || !SHEETS_SECRET) throw new Error("Planilha de votos não configurada no Vercel");
+  const r = await fetch(SHEETS_URL, {
     method: "POST",
-    headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...data, action, secret: SHEETS_SECRET }),
+    redirect: "follow",
   });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error);
-  return j.result;
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); } catch { throw new Error("Resposta inválida da planilha"); }
+  if (j.error && j.error !== "taken") throw new Error(j.error);
+  return j;
 }
 
 function cleanPicks(raw) {
@@ -27,4 +32,4 @@ function cleanPicks(raw) {
   return out;
 }
 
-module.exports = { PEOPLE, redis, cleanPicks };
+module.exports = { PEOPLE, sheets, cleanPicks };
