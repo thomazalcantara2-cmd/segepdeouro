@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEGEP de Ouro — Votação</title>
+<meta name="claude:search" content="Cédula de votação para uma premiação bem-humorada entre colegas de trabalho, com 14 categorias. Cada pessoa escolhe um único colega por categoria, revisa e envia seus votos; o organizador vê a apuração. Visual de noite de gala, vinho e dourado, com troféu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo e caloroso, uma noite de premiação entre colegas
+   IDEA: a cédula de um prêmio de gala — um envelope dourado por categoria
+   PICTURE: a própria cédula: categoria grande, grade de nomes para tocar, troféu desenhado no topo
+   COLOUR and TYPE: vinho profundo de cortina, dourado, creme; DM Serif Display + Outfit
+   LAYOUT: faixa de título com troféu, cédula em uma coluna, revisão e apuração abaixo */
+:root{color-scheme:dark;--bg:#3d0a17;--bg2:#52101f;--card:#5f1426;--line:#7a2a3c;--ink:#fbf1e3;--mute:#e3c9b8;--gold:#e8b84a;--gold2:#f7d98b;--ok:#9be0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header.band{background:radial-gradient(120% 90% at 50% 0%,#7a1830 0%,var(--bg) 70%);text-align:center;padding-bottom:20px}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px);color:var(--gold2)}
+.lede{color:var(--mute);margin:10px auto 0;max-width:560px}
+.trophy{width:96px;height:120px;display:block;margin:0 auto 12px}
+.prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:22px auto 0;max-width:620px}
+.dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:600 13px Outfit,sans-serif;cursor:pointer}
+.dot.done{background:var(--gold);border-color:var(--gold);color:#3d0a17}
+.dot.cur{outline:2px solid var(--gold2);outline-offset:2px}
+.ballot{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 20px 50px -20px #0009}
+.num{color:var(--gold);font-weight:600;font-size:15px}
+.ballot h2{font-size:clamp(28px,4.5vw,40px);margin-top:6px;color:var(--ink)}
+.desc{color:var(--mute);font-size:17px;margin:10px 0 18px}
+.search{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.nm{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:500 15px Outfit,sans-serif;text-align:left;cursor:pointer;transition:background .15s,transform .15s}
+.nm:hover{border-color:var(--gold)}
+.nm[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#3d0a17;font-weight:600}
+.nm[aria-pressed=true]::before{content:"★ "}
+button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);font:600 15px Outfit,sans-serif;cursor:pointer}
+.btn.pri{background:var(--gold);color:#3d0a17}
+.btn:disabled{opacity:.4;cursor:default}
+.pick{margin-top:14px;color:var(--mute);font-size:15px}
+.pick b{color:var(--gold2)}
+.review{list-style:none;padding:0;margin:16px 0 0}
+.review li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.review span:last-child{color:var(--gold2);font-weight:600}
+.review .miss{color:#ffb4a8!important;font-weight:500}
+.status{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--bg2);color:var(--mute);font-size:15px}
+.status.ok{color:var(--ok)}
+#results h2{font-size:clamp(26px,4vw,36px);color:var(--gold2)}
+.cat{margin-top:22px}
+.cat h3{font-size:21px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-top:6px;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.nm[aria-pressed=true]{transform:scale(1.03)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:7em minmax(0,1fr) 2em}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="trophy" viewBox="0 0 96 120" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#b07d1e"/><stop offset=".45" stop-color="#f7d98b"/><stop offset="1" stop-color="#c8922c"/></linearGradient></defs>
+    <path d="M22 18c-14 0-16 22 4 30M74 18c14 0 16 22-4 30" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 10h56v20c0 22-12 36-28 36S20 52 20 30z" fill="url(#g)"/>
+    <path d="M30 14h6v18c0 10 4 18 10 22-10-2-16-10-16-22z" fill="#fff6" />
+    <rect x="42" y="64" width="12" height="20" fill="url(#g)"/>
+    <path d="M28 84h40l4 14H24z" fill="url(#g)"/>
+    <rect x="18" y="98" width="60" height="14" rx="3" fill="#7a5414"/>
+    <path d="M48 22l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.7-7 3.7 1.5-7.5-5.5-5 7.5-1z" fill="#3d0a17" opacity=".55"/>
+  </svg>
+  <h1>SEGEP de Ouro</h1>
+  <p class="lede">Escolha uma única pessoa em cada categoria. Você pode voltar e trocar antes de enviar.</p>
+  <div class="prog" id="prog" aria-label="Categorias"></div>
+</header>
+
+<main class="band" style="padding-top:20px">
+  <div class="wrap">
+    <section class="ballot" id="ballot" aria-live="polite"></section>
+    <section class="ballot" id="review" hidden>
+      <span class="num">Revisão</span>
+      <h2>Seus votos</h2>
+      <ul class="review" id="revList"></ul>
+      <div class="nav">
+        <button class="btn" id="backEdit">Voltar e editar</button>
+        <button class="btn pri" id="send">Enviar votos</button>
+      </div>
+      <div class="status" id="status" hidden></div>
+      <button class="btn" id="copy" hidden style="margin-top:12px">Copiar meus votos</button>
+    </section>
+    <section id="results" hidden style="margin-top:40px">
+      <h2>Apuração</h2>
+      <p class="small" id="resMeta">Visível só para quem organiza.</p>
+      <div id="resList"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const CATS=[
+ ["Prêmio Excelência no Café","Trabalha para tomar café ou toma café para trabalhar?"],
+ ["Prêmio GPS Humano","Aquele que sabe onde todo mundo está e onde encontrar qualquer coisa."],
+ ["Prêmio Podcast da SEGEP","A pessoa que sempre tem uma história para contar."],
+ ["Prêmio Relógio Suíço","Para quem vive de olho no horário."],
+ ["Prêmio Bom Dia, Alegria!","A pessoa que chega espalhando bom humor."],
+ ["Prêmio Online 24h","Está sempre disponível, respondendo mensagens e resolvendo coisas."],
+ ["Prêmio Sherlock Holmes","Descobre tudo antes de todo mundo. Se deixar, investiga até o que não aconteceu."],
+ ["Prêmio Coração de Mãe (ou Pai) da SEGEP ❤️","Aquele que acolhe todo mundo, escuta os desabafos, oferece um conselho e ainda pergunta se a pessoa já comeu. É praticamente o RH do RH!"],
+ ["Prêmio Patada Premiada","A pessoa não responde, ela dá uma patada."],
+ ["Prêmio Patrimônio Histórico","Já viu tanta coisa acontecer na SEGEP que deveria ser tombado pelo patrimônio municipal."],
+ ["Prêmio Sem Papas na Língua","Não conhece o botão de filtro. O que pensa, fala!"],
+ ["Prêmio Tô Nem Aí","O mundo pegando fogo e a pessoa seguindo tranquilamente."],
+ ["Prêmio Cara Fechada, Coração Mole","Parece bravo, mas no fundo é um amor."]
+];
+const PEOPLE=["Víviam","Nayane","Anita","Robson","Antonio","Lucas Tavares","Eduardo","Alinne","Marta","Suzy","Paloma","Rosi","Hélio","Heitor","Duda","Matheus","Thomaz","Larissa","Hiago","Silvia","Emille Lira","Esther","Priscila","Jéssika","Lucas Antonino","Diego (GGFIP)","Neffer","Wil","Paulinha","Sandra Mota","Gizelma","Marcelo","Bayma","Yala","João (UGEP)","Diego","Sandra","Iago (Rarotec)"].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const KEY="segep-ouro-rascunho";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+let cur=0,filter="",db=null,uid=null,sent=false;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}};
+const done=()=>CATS.filter((_,i)=>picks["c"+(i+1)]).length;
+
+function prog(){
+  $("prog").innerHTML=CATS.map((c,i)=>`<button class="dot${picks["c"+(i+1)]?" done":""}${i===cur?" cur":""}" data-i="${i}" aria-label="Categoria ${i+1}: ${esc(c[0])}">${i+1}</button>`).join("")+
+  `<button class="dot${cur===CATS.length?" cur":""}" data-i="${CATS.length}" aria-label="Revisar e enviar">✓</button>`;
+}
+function render(){
+  prog();
+  const rev=cur===CATS.length;
+  $("ballot").hidden=rev;$("review").hidden=!rev;
+  if(rev){return renderReview()}
+  const [t,d]=CATS[cur],k="c"+(cur+1),p=picks[k];
+  const list=PEOPLE.filter(n=>n.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").includes(filter));
+  $("ballot").innerHTML=`<span class="num">Categoria ${cur+1} de ${CATS.length}</span>
+   <h2>${esc(t)}</h2><p class="desc">${esc(d)}</p>
+   <input class="search" id="q" type="search" placeholder="Buscar nome…" value="${esc(filter)}" aria-label="Buscar nome">
+   <div class="grid" role="radiogroup" aria-label="${esc(t)}">${list.map(n=>`<button class="nm" role="radio" aria-pressed="${n===p}" aria-checked="${n===p}" data-n="${esc(n)}">${esc(n)}</button>`).join("")||'<p class="small">Nenhum nome encontrado.</p>'}</div>
+   <p class="pick">${p?`Seu voto: <b>${esc(p)}</b>`:"Nenhum voto ainda nesta categoria."}</p>
+   <div class="nav"><button class="btn" id="prev" ${cur===0?"disabled":""}>Anterior</button>
+   <button class="btn pri" id="next">${cur===CATS.length-1?"Revisar votos":"Próxima"}</button></div>`;
+}
+function renderReview(){
+  $("revList").innerHTML=CATS.map((c,i)=>{const p=picks["c"+(i+1)];return `<li><span>${i+1}. ${esc(c[0])}</span><span class="${p?"":"miss"}">${p?esc(p):"sem voto"}</span></li>`}).join("");
+  const n=done();
+  $("send").disabled=n===0;
+  $("send").textContent=sent?"Atualizar votos":"Enviar votos";
+  if(n<CATS.length&&!$("status").classList.contains("ok"))status(`Você votou em ${n} de ${CATS.length} categorias. Pode enviar assim ou completar antes.`);
+}
+function status(msg,ok){const s=$("status");s.hidden=false;s.textContent=msg;s.classList.toggle("ok",!!ok)}
+function go(i){cur=Math.max(0,Math.min(CATS.length,i));filter="";render();window.scrollTo({top:$("prog").offsetTop-10,behavior:"smooth"})}
+
+$("prog").addEventListener("click",e=>{const b=e.target.closest(".dot");if(b)go(+b.dataset.i)});
+$("ballot").addEventListener("click",e=>{
+  const b=e.target.closest(".nm");
+  if(b){const k="c"+(cur+1);picks[k]=picks[k]===b.dataset.n?undefined:b.dataset.n;if(!picks[k])delete picks[k];save();render();return}
+  if(e.target.id==="prev")go(cur-1);
+  if(e.target.id==="next")go(cur+1);
+});
+$("ballot").addEventListener("input",e=>{if(e.target.id==="q"){filter=e.target.value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");render();const q=$("q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+$("backEdit").addEventListener("click",()=>go(0));
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+
+function summary(){return "SEGEP de Ouro — meus votos\n"+CATS.map((c,i)=>`${i+1}. ${c[0]}: ${picks["c"+(i+1)]||"—"}`).join("\n")}
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary());$("copy").textContent="Copiado!"}catch(e){$("copy").textContent="Não foi possível copiar"}});
+
+$("send").addEventListener("click",async()=>{
+  if(!db||!uid){status("Não foi possível conectar à votação agora. Copie seus votos e envie para quem organiza.");$("copy").hidden=false;return}
+  $("send").disabled=true;status("Enviando…");
+  try{
+    const clean={};for(const k in picks)if(picks[k])clean[k]=picks[k];
+    await db.doc("votes/"+uid).set({picks:clean,at:Date.now()});
+    sent=true;status("Votos registrados! Obrigado. Se mudar de ideia, edite e envie de novo.",true);
+  }catch(e){status("Seu voto não foi salvo ("+(e&&e.message||"erro")+"). Verifique se você tem permissão para participar, ou copie seus votos.");$("copy").hidden=false}
+  $("send").disabled=false;$("send").textContent=sent?"Atualizar votos":"Enviar votos";
+});
+
+function showResults(docs){
+  const tally=CATS.map(()=>({}));let voters=0;
+  for(const d of docs){const v=d.data()||{},p=v.picks||{};if(Object.keys(p).length)voters++;
+    CATS.forEach((_,i)=>{const n=p["c"+(i+1)];if(typeof n==="string"&&PEOPLE.includes(n))tally[i][n]=(tally[i][n]||0)+1})}
+  $("resMeta").textContent=`${voters} ${voters===1?"pessoa votou":"pessoas votaram"}. Visível só para quem organiza.`;
+  $("resList").innerHTML=CATS.map((c,i)=>{const rows=Object.entries(tally[i]).sort((a,b)=>b[1]-a[1]).slice(0,5);const max=rows[0]?rows[0][1]:1;
+    return `<div class="cat"><h3>${i+1}. ${esc(c[0])}</h3>${rows.length?rows.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${(v/max*100).toFixed(1)}%"></i><span>${v}</span></div>`).join(""):'<p class="small">Sem votos ainda.</p>'}</div>`}).join("");
+  $("results").hidden=false;
+}
+
+render();
+
+(async()=>{
+  try{
+    const C=window.claude;if(!C||!C.use)return;
+    const [d,u]=await Promise.all([C.use("db"),C.use("user")]);
+    db=d;if(!db||!u)return;
+    uid=await u.id();
+    const snap=await db.doc("votes/"+uid).get();
+    if(snap.exists){const v=snap.data()||{};if(v.picks){picks={...v.picks};save();sent=true;render()}}
+    if(await u.canEdit()){
+      db.collection("votes").onSnapshot(s=>showResults(s.docs),()=>{});
+    }
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
