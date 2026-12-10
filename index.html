@@ -86,6 +86,10 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outlin
       <span class="num">Revisão</span>
       <h2>Seus votos</h2>
       <ul class="review" id="revList"></ul>
+      <div id="who" hidden style="margin-top:18px">
+        <label for="voter" class="pick" style="display:block;margin:0 0 6px">Quem está votando? <span class="small">(seu nome não aparece no resultado)</span></label>
+        <select class="search" id="voter"><option value="">Escolha seu nome…</option></select>
+      </div>
       <div class="nav">
         <button class="btn" id="backEdit">Voltar e editar</button>
         <button class="btn pri" id="send">Enviar votos</button>
@@ -96,6 +100,7 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--gold2);outlin
     <section id="results" hidden style="margin-top:40px">
       <h2>Apuração</h2>
       <p class="small" id="resMeta">Visível só para quem organiza.</p>
+      <form id="adm" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="search" id="admKey" type="password" placeholder="Senha da apuração" style="flex:1 1 200px;width:auto" aria-label="Senha da apuração"><button class="btn pri">Ver apuração</button></form>
       <div id="resList"></div>
     </section>
   </div>
@@ -123,6 +128,9 @@ const KEY="segep-ouro-rascunho";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
 let cur=0,filter="",db=null,uid=null,sent=false;
+const WEB=!(window.claude&&window.claude.use);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let token=ls("segep-ouro-token");if(!token){token=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());ls("segep-ouro-token",token)}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}};
 const done=()=>CATS.filter((_,i)=>picks["c"+(i+1)]).length;
@@ -171,6 +179,7 @@ function summary(){return "SEGEP de Ouro — meus votos\n"+CATS.map((c,i)=>`${i+
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary());$("copy").textContent="Copiado!"}catch(e){$("copy").textContent="Não foi possível copiar"}});
 
 $("send").addEventListener("click",async()=>{
+  if(WEB)return sendWeb();
   if(!db||!uid){status("Não foi possível conectar à votação agora. Copie seus votos e envie para quem organiza.");$("copy").hidden=false;return}
   $("send").disabled=true;status("Enviando…");
   try{
@@ -181,6 +190,19 @@ $("send").addEventListener("click",async()=>{
   $("send").disabled=false;$("send").textContent=sent?"Atualizar votos":"Enviar votos";
 });
 
+async function sendWeb(){
+  const voter=$("voter").value;
+  if(!voter){status("Escolha seu nome antes de enviar.");$("voter").focus();return}
+  $("send").disabled=true;status("Enviando…");
+  try{
+    const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({voter,token,picks})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("erro "+r.status));
+    ls("segep-ouro-eu",voter);sent=true;$("voter").disabled=true;
+    status("Votos registrados! Obrigado. Se mudar de ideia, edite e envie de novo deste mesmo aparelho.",true);
+  }catch(e){status("Seu voto não foi salvo: "+e.message);$("copy").hidden=false}
+  $("send").disabled=false;$("send").textContent=sent?"Atualizar votos":"Enviar votos";
+}
 function showResults(docs){
   const tally=CATS.map(()=>({}));let voters=0;
   for(const d of docs){const v=d.data()||{},p=v.picks||{};if(Object.keys(p).length)voters++;
@@ -192,6 +214,21 @@ function showResults(docs){
 }
 
 render();
+
+if(WEB){
+  $("who").hidden=false;
+  $("voter").insertAdjacentHTML("beforeend",PEOPLE.map(n=>`<option>${esc(n)}</option>`).join(""));
+  const me=ls("segep-ouro-eu");
+  if(me&&PEOPLE.includes(me)){$("voter").value=me;$("voter").disabled=true;
+    fetch("/api/vote?voter="+encodeURIComponent(me)+"&token="+encodeURIComponent(token)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.picks){picks={...j.picks};save();sent=true;render()}}).catch(()=>{})}
+  const adm=()=>{if(location.hash==="#apuracao"){$("results").hidden=false;$("adm").hidden=false;$("resMeta").textContent="Digite a senha da apuração."}};
+  adm();addEventListener("hashchange",adm);
+  $("adm").addEventListener("submit",async e=>{e.preventDefault();
+    try{const r=await fetch("/api/results",{headers:{"x-admin-key":$("admKey").value}});const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||("erro "+r.status));
+      showResults(j.votes.map(v=>({data:()=>({picks:v})})));$("adm").hidden=true}
+    catch(err){$("resMeta").textContent="Não foi possível abrir: "+err.message}});
+}
 
 (async()=>{
   try{
