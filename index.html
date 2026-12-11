@@ -103,12 +103,17 @@ button:focus-visible,.search:focus-visible{outline:2px solid var(--wine);outline
   <p class="tag">TEMPORADA 2026</p>
   <h1>Troféu SEGEP</h1>
   <p class="sub">Os melhores do ano</p>
-  <p class="lede">Escolha uma única pessoa em cada categoria. Você pode voltar e trocar antes de enviar.</p>
+  <p class="lede" id="lede">Escolha uma única pessoa em cada categoria. Você pode voltar e trocar antes de enviar.</p>
   <div class="prog" id="prog" aria-label="Categorias"></div>
 </header>
 
 <main class="band" style="padding-top:20px">
   <div class="wrap">
+    <section class="ballot" id="closed" hidden>
+      <span class="num">Votação encerrada</span>
+      <h2>Obrigado por votar!</h2>
+      <p class="desc">A votação do Troféu SEGEP 2026 foi encerrada e os votos já foram apurados. Os vencedores serão anunciados na festa.</p>
+    </section>
     <section class="ballot" id="ident" hidden>
       <span class="num">Antes de começar</span>
       <h2>Quem é você?</h2>
@@ -167,6 +172,7 @@ let picks={};try{picks=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){
 let cur=0,filter="",db=null,uid=null,sent=false;
 // Fora do claude.ai (ex.: Vercel) os votos vão para /api; extensões do navegador podem criar window.claude, então o endereço decide primeiro.
 const HOST=location.hostname||"";
+const CLOSED=true; // votação encerrada em 11/12/2026
 const WEB=(HOST&&!/claude/i.test(HOST))?true:!(window.claude&&window.claude.use);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let voter=WEB?(ls("segep-ouro-eu")||""):"";if(voter==="Suzi Gomes"){voter="Suzy Dornelas";ls("segep-ouro-eu",voter)}if(!PEOPLE.includes(voter))voter="";
@@ -180,6 +186,7 @@ function prog(){
   `<button class="dot${cur===CATS.length?" cur":""}" data-i="${CATS.length}" aria-label="Revisar e enviar">✓</button>`;
 }
 function render(){
+  if(CLOSED){["ident","ballot","review","prog","asWho"].forEach(id=>$(id).hidden=true);$("closed").hidden=false;$("lede").hidden=true;return}
   const gate=WEB&&!voter;
   $("ident").hidden=!gate;$("prog").hidden=gate;$("asWho").hidden=gate||!WEB;
   if(gate){$("ballot").hidden=true;$("review").hidden=true;return}

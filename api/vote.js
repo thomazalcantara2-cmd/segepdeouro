@@ -2,6 +2,9 @@ const { PEOPLE, sheets, cleanPicks, fix } = require("./_lib");
 
 // POST /api/vote  {voter, token, picks}  -> grava (ou atualiza) o voto de uma pessoa na planilha
 // GET  /api/vote?voter=&token=           -> devolve os votos já enviados por este aparelho
+// Votação encerrada em 11/12/2026: novos votos são recusados.
+const CLOSED = true;
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -14,6 +17,7 @@ module.exports = async (req, res) => {
       return res.json({ picks: j.picks });
     }
     if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido" });
+    if (CLOSED) return res.status(403).json({ error: "A votação foi encerrada." });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     const { token } = body;
